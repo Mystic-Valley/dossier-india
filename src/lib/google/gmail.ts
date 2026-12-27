@@ -61,6 +61,8 @@ export type ReadMail = {
   date: Date;
   /** The text body; from HTML when there's no text part. */
   text: string;
+  /** The raw HTML body when the message includes one (used by job-alert parsers). */
+  html?: string;
 };
 
 const header = (part: GmailPart, name: string) =>
@@ -83,8 +85,9 @@ function readMessage(json: unknown): ReadMail {
   const message = messageSchema.parse(json);
   const { payload } = message;
   const plain = findPart(payload, "text/plain");
-  const html = plain ? null : findPart(payload, "text/html");
-  const text = plain ? decodeBody(plain.body!.data!) : html ? htmlToText(decodeBody(html.body!.data!)) : message.snippet;
+  const htmlPart = findPart(payload, "text/html");
+  const html = htmlPart ? decodeBody(htmlPart.body!.data!) : undefined;
+  const text = plain ? decodeBody(plain.body!.data!) : html ? htmlToText(html) : message.snippet;
   const dateHeader = header(payload, "Date");
   const date = message.internalDate ? new Date(Number(message.internalDate)) : new Date(dateHeader);
   return {
@@ -98,6 +101,7 @@ function readMessage(json: unknown): ReadMail {
     references: header(payload, "References"),
     date: Number.isNaN(date.getTime()) ? new Date() : date,
     text,
+    ...(html ? { html } : {}),
   };
 }
 

@@ -56,6 +56,7 @@ vi.mock("./actions", () => ({
   moveBackPostings: vi.fn(),
   removeArchivedPostings: vi.fn(),
   removeAllArchived: vi.fn(),
+  importGmailJobAlerts: vi.fn(),
 }));
 
 const countries = [

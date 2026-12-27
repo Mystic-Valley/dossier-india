@@ -42,6 +42,7 @@ import { COVERS, COVERS_LABELS } from "@/lib/posting-coverage";
 import { acceptArbeitsagenturNote, markAllPostingsSeen, removeJobSearch, retryPortalSearch, runJobSearch, showMorePostings } from "./actions";
 import { PostingResults } from "./posting-results";
 import { AddPosition } from "./add-position";
+import { IndianPortalsBar } from "./india-portals";
 import { countryCoverage, RemoteOnlyField, SearchFields } from "./search-fields";
 
 export type JobsScreenProps = {
@@ -52,6 +53,8 @@ export type JobsScreenProps = {
   arbeitsagenturNote?: boolean;
   /** Score opens a Claude chat, which scores through the connector (#221). */
   scoreInClaude?: boolean;
+  /** Whether a Google account is connected, for importing Gmail job alerts. */
+  gmailConnected?: boolean;
   /** Every country by name, named on the server. */
   countries: readonly Country[];
   /** What the form starts from: the search in the URL, else the last one, else the profile's. */
@@ -89,6 +92,7 @@ export function JobsScreen({
   sources,
   arbeitsagenturNote = false,
   scoreInClaude = false,
+  gmailConnected = false,
   countries,
   query,
   filters,
@@ -204,6 +208,7 @@ export function JobsScreen({
         </p>
         {failed && <SearchProblem problem={failed.problem.problem} message={failed.problem.message} onRetry={() => run(failed.query)} />}
         {foundSearch && <FoundSearch search={foundSearch} />}
+        <IndianPortalsBar query={asked} gmailConnected={gmailConnected} defaultOpen={asked.country === "in"} />
       </div>
       <LibraryBar
         filters={filters}

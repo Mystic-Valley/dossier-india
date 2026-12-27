@@ -80,6 +80,28 @@ describe("a salary as numbers (E37-3, public issue 113)", () => {
     expect(payFromText("€60,000 or $65,000 a year")).toEqual({ min: 60000, max: 65000, currency: "", period: "year" });
   });
 
+  it("reads Indian salaries written in LPA, Lakhs, Lacs, Crores, Rs., and Indian digit grouping", () => {
+    expect(currencyOf("Rs.")).toBe("INR");
+    expect(currencyOf("Rs 12,00,000")).toBe("INR");
+    expect(periodOf("LPA")).toBe("year");
+    expect(periodOf("18 Lakhs")).toBe("year");
+    expect(periodOf("1.2 Cr")).toBe("year");
+    expect(payFromText("₹18–25 LPA")).toEqual({ min: 1_800_000, max: 2_500_000, currency: "INR", period: "year" });
+    expect(payFromText("12-18 LPA")).toEqual({ min: 1_200_000, max: 1_800_000, currency: "INR", period: "year" });
+    expect(payFromText("Rs. 15,00,000 - 20,00,000 per annum")).toEqual({ min: 1_500_000, max: 2_000_000, currency: "INR", period: "year" });
+    expect(payFromText("Rs. 15,00,000/- p.a.")).toEqual({ min: 1_500_000, max: 1_500_000, currency: "INR", period: "year" });
+    expect(payFromText("₹80,000/- per month")).toEqual({ min: 960_000, max: 960_000, currency: "INR", period: "month" });
+    expect(payFromText("₹1.2 Cr - ₹1.5 Cr p.a.")).toEqual({ min: 12_000_000, max: 15_000_000, currency: "INR", period: "year" });
+    expect(payFromText("1.2–1.5 Cr")).toEqual({ min: 12_000_000, max: 15_000_000, currency: "INR", period: "year" });
+    expect(payFromText("15 L - 22 L per annum")).toEqual({ min: 1_500_000, max: 2_200_000, currency: "INR", period: "year" });
+    expect(payFromText("80 Lakhs - 1.2 Cr p.a.")).toEqual({ min: 8_000_000, max: 12_000_000, currency: "INR", period: "year" });
+    expect(payFromText("Up to ₹25 LPA")).toEqual({ min: null, max: 2_500_000, currency: "INR", period: "year" });
+    expect(payFromText("From ₹12 LPA")).toEqual({ min: 1_200_000, max: null, currency: "INR", period: "year" });
+    expect(payFromText("1,25,00,000 INR a year")).toEqual({ min: 12_500_000, max: 12_500_000, currency: "INR", period: "year" });
+    // Conflicting currencies stay empty instead of falling back to INR.
+    expect(payFromText("€10 LPA or $12 LPA")).toEqual({ min: 1_000_000, max: 1_200_000, currency: "", period: "year" });
+  });
+
   it("checks what a posting carries, and writes it for a filter", () => {
     expect(paySchema.safeParse({ min: 60000, max: null, currency: "EUR", period: "year" }).success).toBe(true);
     expect(paySchema.safeParse({ min: 60000, max: null, currency: "", period: "month" }).success).toBe(true);

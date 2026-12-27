@@ -7,6 +7,8 @@ import { action, ActionError } from "@/lib/action";
 import { moveBack, removeArchived } from "@/lib/archive";
 import { isAiUsable } from "@/lib/ai/config";
 import { handOffFoundPosting, handsOffToClaude } from "@/lib/connector/handoff";
+import { GoogleError } from "@/lib/google/errors";
+import { importJobAlertsFromGmail } from "@/lib/google/import-alerts";
 import { loadJobSearchConfig, portalSetup, savePortals } from "@/lib/job-search/config";
 import { fullText } from "@/lib/job-search/find";
 import { dismissReasonOf, foundPostingSchema, LIBRARY_SHOWS, LIBRARY_SORTS, PAY_MIN_MOST, POSTED_WITHIN, safeLink, searchQuerySchema, sourceIdSchema } from "@/lib/job-search/search";
@@ -212,4 +214,28 @@ export const addPositionByHand = action(
     return added;
   },
 );
+
+/**
+ * Imports recent Naukri, LinkedIn, Indeed, Instahyre, and Foundit job-alert
+ * emails from Gmail into Positions → Saved (no scraping, no AI call).
+ */
+export const importGmailJobAlerts = action(z.object({}), async (_, { toast }) => {
+  try {
+    const result = await importJobAlertsFromGmail();
+    if (result.imported > 0) {
+      toast(`Imported ${postingsCount(result.imported)} from ${result.emailsScanned} Gmail alert ${result.emailsScanned === 1 ? "email" : "emails"}.`);
+    } else if (result.emailsScanned === 0) {
+      toast("No job-alert emails found in Gmail.");
+    } else if (result.skippedExisting > 0) {
+      toast(`No new postings (${postingsCount(result.skippedExisting)} already saved).`);
+    } else {
+      toast(`Scanned ${result.emailsScanned} ${result.emailsScanned === 1 ? "email" : "emails"}, no job links found.`);
+    }
+    revalidatePath("/jobs");
+    return result;
+  } catch (error) {
+    if (error instanceof GoogleError) throw new ActionError(error.message);
+    throw error;
+  }
+});
 

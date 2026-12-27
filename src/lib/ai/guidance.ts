@@ -41,12 +41,12 @@ type Default = { version: number; text: string };
 
 export const GUIDANCE: Record<GuidanceKey, Default> = {
   "tailor-resume": {
-    version: 1,
+    version: 2,
     text: `- The summary: 2–3 sentences in the first person, without "I" at the start of every sentence.
 - A role: 2–5 bullets. Lead with what this job cares about, keep each bullet to one line, and start with a verb.
 - A project: 1–3 bullets, written like a role's: what was built and what it shows that this job cares about.
-- Skills: the most relevant to this job first.
-- Education: each entry's notes shortened or left empty.`,
+- Skills: the most relevant to this job first. Keep exact tool, framework and technology names as written in the profile for ATS and recruiter keyword search (such as Naukri Resdex).
+- Education: each entry's notes shortened or left empty; keep CGPA, percentage or exam scores exactly as listed in the profile if relevant.`,
   },
   "write-cover-letter": {
     version: 1,
@@ -76,16 +76,18 @@ export const GUIDANCE: Record<GuidanceKey, Default> = {
     text: `- Be brief: a few sentences, or a short list.`,
   },
   "write-message": {
-    version: 1,
+    version: 2,
     text: `- Under 150 words.
 - A follow-up: short and friendly. Say when the application was sent and for which role, restate in one sentence why the candidate fits, and ask whether there's news. No pressure, no apology for writing.
+- When writing to an Indian HR recruiter (email, LinkedIn DM or WhatsApp), keep it crisp and include Notice Period / LWD, Current or Expected CTC, and preferred city or work mode only when present in the profile or candidate's facts.
 - Accepting an offer: warm and brief. Thank them, and confirm the start date if the offer gives one.
 - Asking whether there's room on the salary: polite, keen on the role, grounded in the posted range and what the candidate brings.
 - Declining an offer: polite and warm. Thank them for their time and leave the door open, without a long explanation.`,
   },
   "draft-reply": {
-    version: 1,
-    text: `- One to three short paragraphs that answer every question the email asks, briefly and warmly.`,
+    version: 2,
+    text: `- One to three short paragraphs that answer every question the email asks, briefly and warmly.
+- When asked standard screening questions (such as notice period, buyout, current/expected CTC in LPA, preferred city, hybrid/remote or relocation), answer directly using only details present in the profile or candidate's facts, and use "[…]" for anything missing rather than guessing.`,
   },
   "prepare-interview": {
     version: 1,
